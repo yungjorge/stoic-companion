@@ -1,5 +1,7 @@
 # Progress — November 12, 2026
 
+Historical record from the original workspace before the independent repository migration. Runtime, credentials, volume and test statements below describe that date and were not reverified in this checkout.
+
 The **real local container application is running and verified**, alongside the preserved offline demo. It uses the existing Ubuntu WSL2 distribution, native Docker Engine, PostgreSQL, Qdrant and OpenAI. Auth0 remains unconfigured; local guest access works with real inference. This is not a declaration of public production readiness.
 
 ## Implemented and executed

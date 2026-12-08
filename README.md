@@ -2,9 +2,9 @@
 
 A locally runnable philosophical reflection app with traceable public-domain sources, FastAPI, Next.js, PostgreSQL and Qdrant. Every displayed quotation is assembled from stored text and checked against its parent passage. Generated prose is explicitly interpretation.
 
-**Current local runtime:** Ubuntu 24.04 under WSL2, native Docker Engine, PostgreSQL 17, Qdrant 1.15, real `text-embedding-3-small` embeddings and GPT-4.1-mini Responses. Auth0 is optional for this localhost deployment: local guest access is independent of real inference. See [local verification](docs/LOCAL_VERIFICATION.md), [progress](docs/PROGRESS.md), and [measured semantic evaluation](docs/RETRIEVAL_EVALUATION.md).
+**Previously verified runtime:** The [November 2026 local verification](docs/LOCAL_VERIFICATION.md) records Ubuntu 24.04 under WSL2, native Docker Engine, PostgreSQL 17, Qdrant 1.15, real `text-embedding-3-small` embeddings and GPT-4.1-mini Responses in the original workspace. This independent checkout needs its own local configuration. Auth0 is optional for localhost guest access. See [progress](docs/PROGRESS.md) and [measured semantic evaluation](docs/RETRIEVAL_EVALUATION.md).
 
-## Existing WSL installation
+## Ubuntu WSL2
 
 From this workspace in Ubuntu:
 
@@ -13,15 +13,15 @@ bash scripts/wsl-compose.sh up
 bash scripts/wsl-compose.sh serve
 ```
 
-The first command builds/starts the stack; the second follows its logs and keeps a WSL foreground session alive. On this machine native Docker was installed with approval; Docker Desktop and its Windows context remain unchanged. The wrapper explicitly selects Ubuntu's Unix Docker socket. `.env` holds provider settings and `.env.wsl` holds a generated local database password and port choices; both are ignored. Do not print or commit them.
+The first command builds/starts the stack; the second follows its logs and keeps a WSL foreground session alive. The wrapper selects Ubuntu's Unix Docker socket. `.env` holds provider settings and `.env.wsl` holds a generated local database password and port choices; both are ignored. This checkout uses the Compose project name `stoic-companion` so it does not reuse or alter the original `stoic-companion-wsl` containers and volumes. Do not print or commit local environment files. Starting with OpenAI providers can incur charges during ingestion.
 
 From Windows PowerShell, `./tasks.ps1 infra` invokes the same native Ubuntu launcher.
 
-- Frontend: [localhost:3001](http://localhost:3001)
-- API documentation: [localhost:8001/docs](http://localhost:8001/docs)
-- Qdrant dashboard: [localhost:6334/dashboard](http://localhost:6334/dashboard)
+- Frontend: [localhost:3002](http://localhost:3002)
+- API documentation: [localhost:8002/docs](http://localhost:8002/docs)
+- Qdrant dashboard: [localhost:6335/dashboard](http://localhost:6335/dashboard)
 
-`bash scripts/wsl-compose.sh status`, `validate`, and `smoke` inspect the existing stack. `serve` leaves containers running when its log stream is interrupted; keep an Ubuntu session alive for native WSL services. The wrapper uses persistent named volumes and loopback-only port bindings. No volumes need to be reset to apply code or key changes.
+`bash scripts/wsl-compose.sh status`, `validate`, and `smoke` inspect this checkout's stack. `serve` leaves containers running when its log stream is interrupted; keep an Ubuntu session alive for native WSL services. The wrapper uses persistent named volumes and loopback-only port bindings. No volumes need to be reset to apply code or key changes.
 
 ## Quick start on Windows
 
@@ -58,13 +58,13 @@ Copy `.env.example` to `.env`, set your own `POSTGRES_PASSWORD` (URL-safe charac
 docker compose up --build -d
 ```
 
-This starts PostgreSQL and Qdrant, runs migrations and ingestion, then starts the API and frontend. All exposed ports bind to loopback. The complete stack has been started and verified through native Ubuntu Docker using the WSL wrapper above; the Windows Docker Desktop context is still inactive.
+This starts PostgreSQL and Qdrant, runs migrations and ingestion, then starts the API and frontend. All exposed ports bind to loopback. The historical WSL verification is recorded separately; this checkout's Docker stack still requires local verification.
 
 ## Live OpenAI + Auth0
 
 For **real inference with local guest access**, set `DEMO_MODE=true`, `GENERATION_PROVIDER=openai`, `EMBEDDING_PROVIDER=openai`, `OPENAI_API_KEY`, and a fresh `CORPUS_VERSION` such as `semantic-v1`. `DEMO_MODE` controls guest authentication; it does not force mocked inference when `GENERATION_PROVIDER=openai`. The health endpoint and UI report the actual generation provider. The verified local configuration uses `RETRIEVAL_MODE=dense` and `RERANK=false`, based on the benchmark, while hybrid remains available.
 
-For Auth0, additionally set `DEMO_MODE=false`, `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`, `NEXT_PUBLIC_AUTH0_DOMAIN`, `NEXT_PUBLIC_AUTH0_CLIENT_ID`, and `NEXT_PUBLIC_AUTH0_AUDIENCE`. Register a Single Page Application with callback/logout/web origins `http://localhost:3001`, an API audience, and RS256 access tokens. Rebuild the frontend after public Auth0 settings change. Never put the OpenAI key or an Auth0 client secret in browser configuration.
+For Auth0, additionally set `DEMO_MODE=false`, `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`, `NEXT_PUBLIC_AUTH0_DOMAIN`, `NEXT_PUBLIC_AUTH0_CLIENT_ID`, and `NEXT_PUBLIC_AUTH0_AUDIENCE`. Register a Single Page Application with callback/logout/web origins `http://localhost:3002` for this WSL launcher, an API audience, and RS256 access tokens. Rebuild the frontend after public Auth0 settings change. Never put the OpenAI key or an Auth0 client secret in browser configuration.
 
 Use a **fresh database/data directory** when switching embedding models or chunking strategies. The collection name isolates model and strategy; SQL ingestion signatures deliberately reject silent changes. Reingest before starting the API. Configure cost estimates and an account-level API spending limit. The local process budget guard is conservative, not a distributed billing system.
 

@@ -1,4 +1,6 @@
-# Local WSL verification — November 12, 2026
+# Historical local WSL verification — November 12, 2026
+
+This records testing in the original workspace before the repository split. It is retained as evidence, not a verification of the independent checkout.
 
 Ubuntu is the existing `Ubuntu` WSL2 distribution, Ubuntu 24.04.5 LTS, kernel `6.6.87.1-microsoft-standard-WSL2`. Initially it had a stale Docker Desktop CLI symlink and no native engine. With explicit approval, Ubuntu's `docker.io` and `docker-compose-v2` packages were installed and `docker.service` started. Docker Engine 29.1.3 and Compose 2.40.3 now use `/var/run/docker.sock` and `/var/lib/docker`. Docker Desktop was not reset, reinstalled or reconfigured; Windows still has its inactive `desktop-linux` context. No volumes were deleted or pruned.
 

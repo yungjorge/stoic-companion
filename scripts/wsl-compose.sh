@@ -6,7 +6,7 @@ action="${1:-status}"
 # built-in builder without changing any machine-wide Docker configuration.
 export DOCKER_BUILDKIT="${DOCKER_BUILDKIT:-0}"
 runtime_env=.env.wsl
-project=stoic-companion-wsl
+project=stoic-companion
 
 # Explicit socket/context selection avoids the broken Desktop context and never
 # changes the user's global Docker context. No package installation occurs here.
@@ -21,7 +21,7 @@ if [[ ( "$action" == up || "$action" == infra ) && ! -f "$runtime_env" ]]; then
   python3 - <<'PY'
 from pathlib import Path
 import secrets
-Path('.env.wsl').write_text('POSTGRES_PASSWORD='+secrets.token_urlsafe(32)+'\nFRONTEND_PORT=3001\nBACKEND_PORT=8001\nPOSTGRES_PORT=5433\nQDRANT_PORT=6334\n')
+Path('.env.wsl').write_text('POSTGRES_PASSWORD='+secrets.token_urlsafe(32)+'\nFRONTEND_PORT=3002\nBACKEND_PORT=8002\nPOSTGRES_PORT=5434\nQDRANT_PORT=6335\n')
 PY
 fi
 if [[ ! -f "$runtime_env" ]]; then
@@ -41,5 +41,5 @@ case "$action" in
   smoke) "${compose[@]}" exec -T backend python -m app.smoke --live ;;
   validate) "${compose[@]}" exec -T backend python -m app.ingestion validate ;;
   evaluate) "${compose[@]}" exec -T backend python -m app.evaluate --provider openai --generation-provider openai --generation-samples 3 --qdrant-url http://qdrant:6333 --output-dir /workspace/backend/data/eval-live ;;
-  *) printf '%s\n' 'Usage: bash scripts/wsl-compose.sh {infra|up|status|logs|smoke|validate|evaluate}' >&2; exit 2 ;;
+  *) printf '%s\n' 'Usage: bash scripts/wsl-compose.sh {infra|up|serve|status|logs|smoke|validate|evaluate}' >&2; exit 2 ;;
 esac

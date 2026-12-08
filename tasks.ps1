@@ -14,7 +14,7 @@ switch ($Task) {
  test { & $python -m pytest -q }
  lint { & $python -m ruff check backend; Push-Location frontend; try { npm run lint } finally { Pop-Location } }
  evaluate { & $python -m app.evaluate }
- evaluate-live { $env:EMBEDDING_CACHE_DIR=Join-Path $PSScriptRoot 'backend/data/live-verification/embeddings'; & $python -m app.evaluate --provider openai --generation-provider openai --generation-samples 3 --qdrant-url http://127.0.0.1:6334 --output-dir eval/live }
+ evaluate-live { $env:EMBEDDING_CACHE_DIR=Join-Path $PSScriptRoot 'backend/data/live-verification/embeddings'; & $python -m app.evaluate --provider openai --generation-provider openai --generation-samples 3 --qdrant-url http://127.0.0.1:6335 --output-dir eval/live }
  migrate { & $python -m alembic -c backend/alembic.ini upgrade head }
 }
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

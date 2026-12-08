@@ -23,7 +23,7 @@ Investigations before changing chunk sizes:
 
 The live local configuration uses structure-aware **dense retrieval without reranking**: strong MRR while preserving citation boundaries. Configuration was selected on this small benchmark; validate a held-out set before production. Generation latency includes structured validation and up to one targeted repair. Quote/citation guards were retained; rejected prose is never displayed as evidence.
 
-Reproduce with `./tasks.ps1 evaluate-live`, or `python -m app.evaluate --provider openai --generation-provider openai --generation-samples 3 --qdrant-url http://127.0.0.1:6334 --output-dir eval/live` with the shared embedding cache configured. Increase `--generation-samples` to 30 only if a fully generated benchmark and its additional cost are intended. The normal `python -m app.evaluate` remains offline and reports template generation explicitly.
+Reproduce with `./tasks.ps1 evaluate-live`, or `python -m app.evaluate --provider openai --generation-provider openai --generation-samples 3 --qdrant-url http://127.0.0.1:6335 --output-dir eval/live` with the shared embedding cache configured. Increase `--generation-samples` to 30 only if a fully generated benchmark and its additional cost are intended. The normal `python -m app.evaluate` remains offline and reports template generation explicitly.
 
 ## Historical offline run
 

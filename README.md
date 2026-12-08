@@ -35,7 +35,7 @@ Requires Python 3.12+ and Node 20+. From the repository root:
 ./tasks.ps1 web
 ```
 
-Open the Local URL printed by Next.js (normally [localhost:3000](http://localhost:3000)). This works without any external account. Native defaults use SQLite and on-disk Qdrant. Do not run the native API and native ingestion concurrently: Qdrant local mode has an exclusive filesystem lock. Stop the API before reingestion, or use the authenticated admin route. Demo guest sessions persist for 24 hours in the database; they are bearer cookies, not production identities. A guest may send 30 messages, with an additional 12/minute limit.
+Open [localhost:3002](http://localhost:3002); the API listens at [localhost:8002](http://localhost:8002/api/v1/health). This works without any external account. Native defaults use SQLite and on-disk Qdrant; ports 5434 and 6335 are reserved for the separate Docker stack. Do not run the native API and native ingestion concurrently: Qdrant local mode has an exclusive filesystem lock. Stop the API before reingestion, or use the authenticated admin route. Demo guest sessions persist for 24 hours in the database; they are bearer cookies, not production identities. A guest may send 30 messages, with an additional 12/minute limit.
 
 On Linux/macOS:
 

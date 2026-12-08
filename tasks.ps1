@@ -3,14 +3,16 @@ $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $env:PYTHONPATH=Join-Path $PSScriptRoot 'backend'
 $python=Join-Path $PSScriptRoot '.venv/Scripts/python.exe'
+$installedPython=Join-Path $env:LOCALAPPDATA 'Programs/Python/Python312/python.exe'
+$bootstrapPython=if (Test-Path -LiteralPath $installedPython) { $installedPython } else { 'python' }
 switch ($Task) {
- setup { if (!(Test-Path -LiteralPath $python)) { python -m venv .venv }; & $python -m pip install -r backend/requirements.txt; Push-Location frontend; try { npm ci } finally { Pop-Location } }
+ setup { if (!(Test-Path -LiteralPath $python)) { & $bootstrapPython -m venv .venv }; & $python -m pip install -r backend/requirements.txt; Push-Location frontend; try { npm ci } finally { Pop-Location } }
  infra { $wslScript=(& wsl -d Ubuntu -- wslpath -a (Join-Path $PSScriptRoot 'scripts/wsl-compose.sh')).Trim(); & wsl -d Ubuntu -- bash $wslScript up }
  ingest { & $python -m app.ingestion ingest --all }
- api { & $python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 }
- demo-api { $env:DEMO_MODE='true'; $env:GENERATION_PROVIDER='demo'; $env:EMBEDDING_PROVIDER='demo'; $env:CORPUS_VERSION='v1'; & $python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 }
+ api { & $python -m uvicorn app.main:app --host 127.0.0.1 --port 8002 }
+ demo-api { $env:DEMO_MODE='true'; $env:GENERATION_PROVIDER='demo'; $env:EMBEDDING_PROVIDER='demo'; $env:CORPUS_VERSION='v1'; & $python -m uvicorn app.main:app --host 127.0.0.1 --port 8002 }
  demo-ingest { $env:DEMO_MODE='true'; $env:GENERATION_PROVIDER='demo'; $env:EMBEDDING_PROVIDER='demo'; $env:CORPUS_VERSION='v1'; & $python -m app.ingestion ingest --all }
- web { Push-Location frontend; try { npm run dev } finally { Pop-Location } }
+ web { $env:API_INTERNAL_URL='http://127.0.0.1:8002'; Push-Location frontend; try { npm run dev -- -p 3002 } finally { Pop-Location } }
  test { & $python -m pytest -q }
  lint { & $python -m ruff check backend; Push-Location frontend; try { npm run lint } finally { Pop-Location } }
  evaluate { & $python -m app.evaluate }
